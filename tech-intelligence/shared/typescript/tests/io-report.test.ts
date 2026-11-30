@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  InputError, Report, esc, findDuplicates, link, normaliseDomain, parseCsv, readRows, safeCell, safeUrl, writeCsv,
+  InputError, Report, esc, findDuplicates, link, normaliseDomain, parseCsv, readRows, safeCell, safeUrl, table, writeCsv,
 } from "../src/index.js";
 
 const tmp = () => mkdtempSync(join(tmpdir(), "gtm-"));
@@ -126,4 +126,9 @@ test("no script-src without scripts", () => {
 test("script hash matches the Python value", async () => {
   const { scriptHash } = await import("../src/report.js");
   assert.equal(scriptHash("alert(1)"), "'sha256-bhHHL3z2vDgxUt0W3dWQOrprscmda2Y5pLsLg4GF+pI='");
+});
+
+test("table scopes and escapes column headers", () => {
+  const html = table(["Name", "<Total>"], []);
+  assert.ok(html.includes('<th scope="col">Name</th><th scope="col">&lt;Total&gt;</th>'));
 });

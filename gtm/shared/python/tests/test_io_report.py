@@ -5,7 +5,7 @@ import pytest
 
 from firmable_client.errors import InputError
 from firmable_client.io import (find_duplicates, normalise_domain, read_rows, safe_cell, write_csv)
-from firmable_client.report import Report, esc, link, safe_url
+from firmable_client.report import Report, esc, link, safe_url, table
 
 
 def test_read_csv_assigns_row_ids_and_keeps_order(tmp_path):
@@ -111,3 +111,8 @@ def test_phone_numbers_are_not_prefixed(phone):
 
 def test_phone_like_formula_is_still_prefixed():
     assert safe_cell("+1+cmd|' /C calc'!A0").startswith("'")
+
+
+def test_table_scopes_and_escapes_column_headers():
+    html = table(["Name", "<Total>"], [])
+    assert '<th scope="col">Name</th><th scope="col">&lt;Total&gt;</th>' in html
